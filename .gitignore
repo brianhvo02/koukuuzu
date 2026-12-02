@@ -1,0 +1,30 @@
+.superpowers/
+node_modules/
+dist/
+test-results/
+playwright-report/
+fixtures/local/
+*.tsbuildinfo
+
+# Never commit Jeppesen material (charts, data, fonts, program files)
+*.tcl
+*.TCL
+*.bin
+*.dbf
+*.dbt
+*.jtf
+*.JTF
+*.ttf
+*.TTF
+*.tfl
+*.tls
+*.pdf
+*.dll
+*.emf
+
+# Wrangler local state
+.wrangler/
+.DS_Store
+
+# git worktrees
+.worktrees/

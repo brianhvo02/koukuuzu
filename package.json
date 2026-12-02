@@ -1,0 +1,48 @@
+{
+  "name": "koukuuzu",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "lan": "node scripts/lan-host.mjs",
+    "test:lan": "node --test scripts/lan-host_test.mjs",
+    "sweep": "node scripts/corpus/sweep.ts",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name koukuuzu --branch main",
+    "build:redirect": "vite build --config redirect/vite.config.ts",
+    "deploy:redirect": "npm run build:redirect && wrangler pages deploy redirect/dist --project-name kokuzu --branch main"
+  },
+  "dependencies": {
+    "comlink": "4.4.2",
+    "kyouyuu": "github:brianhvo02/kyouyuu#v0.21.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "@types/node": "^24.13.3",
+    "@types/pngjs": "6.0.5",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "fake-indexeddb": "^6.2.8",
+    "oxlint": "^1.81.0",
+    "pdfjs-dist": "6.5.438",
+    "pngjs": "7.0.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vitest": "5.0.3",
+    "wrangler": "^4.162.0"
+  },
+  "license": "GPL-3.0-or-later"
+}

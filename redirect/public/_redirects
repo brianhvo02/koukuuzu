@@ -1,0 +1,8 @@
+# Everything but the page itself moves to the new address; the page carries the browser's settings along.
+/project.json https://koukuuzu.pages.dev/project.json 301
+/kuukou-files.json https://koukuuzu.pages.dev/kuukou-files.json 301
+/assets/* https://koukuuzu.pages.dev/assets/:splat 301
+/basemap.json https://koukuuzu.pages.dev/basemap.json 301
+/basemap-detail.json https://koukuuzu.pages.dev/basemap-detail.json 301
+/wx https://koukuuzu.pages.dev/wx 307
+/wx/hazards https://koukuuzu.pages.dev/wx/hazards 307

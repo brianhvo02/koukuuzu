@@ -1,0 +1,2661 @@
+/*
+ * 航空図 Kōkūzu. The chart is the subject; everything around it stays quiet.
+ * The chart sits as a white sheet on the family's chart-paper ground (kyouyuu's style kit). Kōkūzu's cyan,
+ * "navigation, selected" on a flight deck, marks the chart you're on; focus is the family's sign-yellow ring.
+ * The map keeps its own symbol colours, its selection included (magenta, apart from its blues and teals).
+ */
+@import 'kyouyuu/style/fonts.css';
+@import 'kyouyuu/style/tokens.css';
+@import 'kyouyuu/style/base.css';
+
+:root {
+  --kk-accent: var(--kk-koukuuzu);
+  --kk-on-accent: var(--kk-on-koukuuzu);
+  --table: var(--kk-ground);
+  --panel: var(--kk-surface);
+  /* Selection in the chrome (the chart you're on, pins, the plan's star): the family accent as text. */
+  --selection: var(--kk-accent-text);
+  /* Paper: the chart's sheet, and every small readout or panel laid over the map. */
+  --paper: #fff;
+  /* The live aircraft: the ownship chevron, its trail and the sim link's status. */
+  --ownship: #0a84ff;
+  --ink: var(--kk-ink);
+  --pencil: var(--kk-ink-muted);
+  --rule: var(--kk-rule);
+  /* The map's selected colour (map-colors.ts); the chrome uses --selection. */
+  --magenta: #a8106f;
+  --procedure: #1f6fb2;
+  --flight-line: #8b3fd1;
+  --wind-barb: #0f766e;
+  --caution: #8a5300;
+  --hover: #e6ebef;
+  /* Map symbols: VORs in blue, NDBs in brown, as aeronautical charts tell them apart. */
+  --vor: #1d5a86;
+  --ndb: #7a5230;
+  /* Airspace: classes B and D in blue (D dashed), C in teal so magenta stays the selection's,
+   * special use in violet. */
+  --class-b: #2b5d9b;
+  --class-c: #2c7a7b;
+  --special-use: #6a4c93;
+  /* ATC centre sectors: olive, apart from the blue and teal classes and the violet special use. */
+  --sector: #6b7f3a;
+  /* MSA circles: a deep green-teal, apart from the hold's grey, the procedure's blue and the flight line's violet. */
+  --msa: #2f5f5a;
+
+  /* Text on a control filled in ink, the hover of such a control, and errors. */
+  --on-ink: #fff;
+  --ink-hover: #26323e;
+  --danger: #9b1c1c;
+  /* The map's ground when it draws its own (the MORA shading, and under tiles still loading). */
+  --sea: #dde8f0;
+  --land: #f4f0e4;
+  --border-line: #a39886;
+  --obstacle: #2b2b2b;
+  --mora: rgb(90 105 118 / 0.45);
+  /* Flight categories, as weather charts colour them. */
+  --wx-vfr: #1a7a3c;
+  --wx-mvfr: #1f5fb2;
+  --wx-ifr: #b3261e;
+  --wx-lifr: #a8106f;
+  /* Ink for drawing on charts: black follows the theme's ink. */
+  /* Oceanic tracks on the map. */
+  --track: #b45309;
+  /* VATSIM online flying: traffic arrows in a deep leaf green, controllers (airport tags, centre sectors) in brass.
+   * Apart from the ownship and procedure blues, the plan violet, the hazard colours and the track amber. */
+  --traffic: #2f6b12;
+  --atc: #8a6500;
+  /* Weather hazards: convective in red, other SIGMETs magenta-red, G-AIRMET icing blue, turbulence amber, IFR and
+   * mountain obscuration grey-blue and brown. */
+  --hazard-convective: #c62828;
+  --hazard-sigmet: #ad1457;
+  --hazard-ice: #1565c0;
+  --hazard-turb: #b26a00;
+  --hazard-ifr: #546e7a;
+  --hazard-mtn: #6d4c41;
+  --hazard-other: #5e35b1;
+  --pen-ink: #16202a;
+  --pen-red: #d1242f;
+  --pen-blue: #0969da;
+  --pen-green: #1a7f37;
+  --pen-yellow: #f5c400;
+  color-scheme: light;
+
+  --ui: var(--kk-font-text);
+  --mincho: var(--kk-font-jp);
+
+  /* The body's type (B612 at the kit's 15 px step) and ground come from the kit's base; the page's ground is ours. */
+  color: var(--ink);
+  background: var(--table);
+}
+body {
+  background: var(--table);
+}
+/*
+ * Dark: the table goes to night and the sheet with it. Not black: a blue-black, like a flight deck with
+ * the panel lights down, so the chart's own night colours and the map sit in it without glare.
+ * Each colour keeps its job; the accents are lifted so they hold their contrast on the dark ground.
+ */
+:root[data-theme='dark'] {
+  /* Lifted off the family's dark surface (#18232e) so pins, the selected row and readouts stand apart. */
+  --paper: #24323f;
+  --ownship: #3d9eff;
+  --magenta: #ff74c5;
+  --procedure: #6db3ee;
+  --flight-line: #b790f5;
+  --wind-barb: #4fd1c5;
+  --caution: #e3ab4d;
+  --hover: #232e39;
+  --vor: #7fb9e3;
+  --ndb: #cfa77e;
+  --class-b: #7ea8e2;
+  --class-c: #68c6c7;
+  --special-use: #b6a0de;
+  --sector: #a9bf78;
+  --msa: #8fd0c4;
+  --on-ink: #0d1217;
+  --ink-hover: #c9d2da;
+  --danger: #ff8a80;
+  --sea: #0f1a24;
+  --land: #1c2228;
+  --border-line: #5d5749;
+  --obstacle: #cfd5da;
+  --mora: rgb(147 161 173 / 0.5);
+  --wx-vfr: #5fd08a;
+  --wx-mvfr: #6db3ee;
+  --wx-ifr: #ff8a80;
+  --wx-lifr: #ff74c5;
+  --track: #f0a35e;
+  --traffic: #a8e063;
+  --atc: #f0c75e;
+  --hazard-convective: #ff6e6e;
+  --hazard-sigmet: #f06ba4;
+  --hazard-ice: #7ab8ff;
+  --hazard-turb: #f2b35a;
+  --hazard-ifr: #a7b9c4;
+  --hazard-mtn: #c9a691;
+  --hazard-other: #b69cf0;
+  --pen-ink: #e2e8ed;
+  --pen-red: #ff6b6b;
+  --pen-blue: #58a6ff;
+  --pen-green: #56d364;
+  --pen-yellow: #ffd60a;
+  color-scheme: dark;
+}
+/*
+ * Controls come from the family kit's base (kyouyuu/style/base.css): its border, radius, weight and focus ring.
+ * Kōkūzu also uses buttons for list rows, tabs, pins and swatches, which size themselves, so a button's height is its
+ * own unless it is a control in one of the places below (the owner's choice: compact over the chart and map, the
+ * kit's full size on the opening screen and in dialogs and menus).
+ */
+button {
+  min-height: auto;
+  padding: var(--kk-space-1) var(--kk-space-3);
+}
+:is(.app-header, .view-bar, .zoom-controls, .tune-bar, .map-switches) :is(button, select, input:not([type='checkbox'], [type='radio'], [type='range'])),
+.app-header .load-flightplan-button {
+  min-height: 2rem;
+  padding: 0 var(--kk-space-2);
+  font-size: var(--kk-step--1);
+}
+/* A toolbar's labels name its controls; they stay at the body weight so the bar keeps one row. */
+:is(.view-bar, .zoom-controls, .tune-bar, .map-switches) label {
+  font-size: var(--kk-step--1);
+  font-weight: 400;
+}
+:is(.folder-picker, [role='dialog'], dialog) :is(button, select, input:not([type='checkbox'], [type='radio'], [type='range'])) {
+  min-height: 2.5rem;
+}
+/* List entries that are buttons (chart rows, pins, a NOTAM's chart) read as text; only their index number is bold. */
+.chart-tabpanel li > button,
+.pin-open,
+.notam-chart {
+  font-weight: 400;
+}
+/* Rows in the header's menus (search results, the folder menu, the flight strip's menus) are rows too, at the body
+   size and weight, not compact controls. */
+.app-header :is(.airport-results, .folder-menu-list, .strip-menu li) button {
+  min-height: auto;
+  padding: var(--kk-space-1) var(--kk-space-3);
+  font-size: var(--kk-step-0);
+  font-weight: 400;
+}
+/* The one primary action: the kit's ink, with Kōkūzu's accent along its foot. */
+button.primary {
+  border-color: var(--kk-ink);
+  background: var(--kk-ink);
+  color: var(--kk-ground);
+  box-shadow: inset 0 -3px 0 var(--kk-accent);
+}
+
+/* ---- Opening screen: the title runs vertically, as Japanese titles do. ---- */
+.folder-picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 30rem);
+  gap: 2.5rem;
+  align-items: start;
+  max-width: 44rem;
+  min-height: calc(100vh - var(--kk-bar-height));
+  margin: 0 auto;
+  padding: 14vh 1.5rem 2rem;
+}
+.folder-picker-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0;
+  font-weight: normal;
+}
+.folder-picker-ja {
+  writing-mode: vertical-rl;
+  font-family: var(--mincho);
+  font-size: 5.5rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.folder-picker-latin {
+  writing-mode: vertical-rl;
+  font-size: var(--kk-step-0);
+  letter-spacing: 0.12em;
+  color: var(--pencil);
+}
+.folder-picker-body {
+  padding-top: 0.6rem;
+}
+.folder-picker-body p {
+  margin: 0 0 1.25rem;
+  max-width: 30rem;
+  font-size: var(--kk-step-1);
+  line-height: 1.5;
+}
+.folder-picker-body .folder-picker-what {
+  margin-bottom: 0.5rem;
+  font-size: var(--kk-step-3);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.folder-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.folder-picker-actions button {
+  padding: 0.55rem 1.1rem;
+}
+/* One slot per folder: what it gives, its button, and its licence line in the margin's quieter voice. A
+   rule down the left joins them, as a chart's margin note is tied to what it annotates. */
+.folder-picker-body .folder-picker-either {
+  margin-bottom: 1.75rem;
+  font-size: var(--kk-step-0);
+  color: var(--pencil);
+}
+/* The offer to bring the old address's data over: a note in Kōkūzu's accent above the folders, as on the old page. */
+.bring-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  max-width: 30rem;
+  margin-bottom: 1.75rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--kk-accent);
+}
+.folder-picker-body .bring-settings p {
+  flex: 1 1 18rem;
+  margin: 0;
+  font-size: var(--kk-step-0);
+}
+.bring-settings a {
+  color: var(--selection);
+  font-weight: 600;
+}
+.bring-settings button {
+  font-size: var(--kk-step--1);
+}
+.folder-slot {
+  margin-bottom: 1.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--rule);
+}
+.folder-slot:focus-within {
+  border-left-color: var(--ink);
+}
+.folder-picker-body .folder-slot-gives {
+  margin-bottom: 0.6rem;
+  font-size: var(--kk-step-0);
+}
+.folder-picker-body .folder-slot-licence,
+.folder-picker-body .folder-slot-hint {
+  margin: 0.6rem 0 0;
+  font-size: var(--kk-step--1);
+  line-height: 1.45;
+  color: var(--pencil);
+}
+.folder-picker-body .folder-slot-hint {
+  color: var(--caution);
+}
+.error {
+  color: var(--danger);
+}
+
+/* ---- The working view ---- */
+.app {
+  display: grid;
+  /* 16rem: the sidebar's 255 px from before the kit's 16 px root (it was 17rem at 15 px), so the chart and map keep their room. */
+  grid-template: auto 1fr auto auto / 16rem 1fr;
+  grid-template-areas: 'header header' 'sidebar main' 'pins pins' 'status status';
+  height: 100vh;
+}
+/* The family bar's place while Kakunōko's answer is on its way (one request at load), so nothing shifts. */
+.family-bar-pending {
+  height: var(--kk-bar-height);
+}
+.family-bar-pending.compact {
+  width: 8.2rem;
+}
+.app-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0.5rem 1rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+  /* Above the sidebar and the map, so the family bar's menu opens over them. No overflow here: it would clip it. */
+  position: relative;
+  z-index: 30;
+}
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+/* What the name means, for anyone who doesn't read it: 航空図 is "aeronautical chart". */
+.wordmark-sub {
+  margin-left: 0.35rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--rule);
+  font-size: var(--kk-step--1);
+  color: var(--pencil);
+}
+@media (max-width: 900px) {
+  .wordmark-sub {
+    display: none;
+  }
+}
+/* Light, dark, or whichever the computer is set to. */
+.theme-switch {
+  display: flex;
+  margin-left: auto;
+  font-size: var(--kk-step--1);
+}
+.theme-switch button {
+  padding: 0.3rem 0.6rem;
+}
+.change-folder,
+.reopen-folder {
+  white-space: nowrap;
+}
+/* Change folder: a short menu under its button, one entry per folder and a way to remove an open one. */
+.folder-menu {
+  position: relative;
+}
+.folder-menu-list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  padding: 0.25rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.16);
+}
+.folder-menu-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border: 0;
+  border-radius: var(--kk-radius-control);
+  text-align: left;
+  white-space: nowrap;
+}
+.folder-menu-list button:hover,
+.folder-menu-list button:focus-visible {
+  background: var(--hover);
+}
+.folder-menu-state {
+  font-size: var(--kk-step--1);
+  color: var(--pencil);
+}
+.folder-menu-rule {
+  width: 100%;
+  margin: 0.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.folder-menu-list .folder-menu-remove {
+  color: var(--danger);
+}
+.mapbox-token-why {
+  font-size: var(--kk-step--1);
+  color: var(--caution);
+}
+.airport-search {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 11rem;
+  max-width: 26rem;
+}
+.airport-search input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+}
+.airport-search input::placeholder {
+  color: var(--pencil);
+}
+.airport-results {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+  max-height: 60vh;
+  overflow: auto;
+}
+
+/* List rows: plain text, not buttons in boxes. */
+.airport-results button,
+.chart-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0.3rem 0.75rem;
+}
+.airport-results button:hover,
+.chart-list button:hover {
+  background: var(--hover);
+}
+
+/* Load-flight-plan: a quiet button in the header. Its children sit directly in the header's row. */
+.load-flightplan {
+  display: contents;
+}
+.load-flightplan-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.load-flightplan-button:hover {
+  border-color: var(--pencil);
+}
+.load-flightplan-button:focus-within {
+  outline: var(--kk-focus-outline);
+  outline-offset: var(--kk-focus-offset);
+  box-shadow: var(--kk-focus-shadow);
+}
+.load-flightplan-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.load-flightplan-error {
+  color: var(--caution);
+  font-size: var(--kk-step--1);
+}
+/* The flight strip: a loaded plan gets its own row of paper under the header, edged in the flight
+   line's violet so the strip, the line on the map and the next-waypoint readout read as one thing. */
+.load-flightplan-summary {
+  order: 10;
+  /* Bleeds through the header's side padding to both edges. */
+  flex: 0 0 calc(100% + 2rem);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0 -1rem -0.5rem;
+  padding: 0.4rem 1rem 0.4rem calc(1rem - 3px);
+  border-top: 1px solid var(--rule);
+  border-left: 3px solid var(--flight-line);
+  background: var(--paper);
+}
+/* The route is its own airports: each ident opens that airport's charts. */
+.load-flightplan-route {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+.load-flightplan-route button {
+  padding: 0 0.1rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--kk-step-1);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.load-flightplan-route button:hover {
+  border-bottom-color: var(--flight-line);
+  color: var(--flight-line);
+}
+.load-flightplan-proc {
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+  white-space: nowrap;
+}
+/* The plan's approach isn't in the X-Plane data: said in the caution colour. */
+.load-flightplan-approach-note {
+  color: var(--caution);
+}
+/* The strip's dropdowns: the written route, and the destination's approach charts (forty of them
+   cost one button's width). */
+.strip-menu {
+  position: relative;
+  font-size: var(--kk-step--1);
+}
+.strip-menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+.strip-menu summary::-webkit-details-marker {
+  display: none;
+}
+.strip-menu summary::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0 0 0.1rem;
+  border: solid var(--pencil);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.strip-menu[open] summary {
+  border-color: var(--ink);
+}
+.strip-menu[open] summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}
+.strip-menu summary:hover {
+  border-color: var(--pencil);
+}
+.strip-menu .count {
+  color: var(--pencil);
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.strip-menu ul,
+.strip-menu-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(26rem, 90vw);
+  max-height: 60vh;
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow: auto;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+}
+.strip-menu li button {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.strip-menu li button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.strip-menu li button:disabled {
+  color: var(--pencil);
+  cursor: default;
+}
+.load-flightplan-approaches.note {
+  font-size: var(--kk-step--1);
+}
+/* The written route: every fix in order, how the plan reaches it, and the distance. Fixes already
+   flown fade to pencil; the one being flown to carries the flight line's violet. */
+.load-flightplan-routelist table {
+  border-collapse: collapse;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.load-flightplan-routelist th,
+.load-flightplan-routelist td {
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.load-flightplan-routelist thead th {
+  position: sticky;
+  top: -0.25rem;
+  padding-top: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+  font-weight: 400;
+}
+.load-flightplan-routelist tbody th {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.load-flightplan-routelist td {
+  color: var(--pencil);
+}
+.load-flightplan-routelist .num {
+  text-align: right;
+}
+.load-flightplan-routelist tr.flown th,
+.load-flightplan-routelist tr.flown td {
+  color: var(--pencil);
+  font-weight: 400;
+}
+.load-flightplan-routelist tr.active th {
+  box-shadow: inset 3px 0 0 var(--flight-line);
+  color: var(--flight-line);
+}
+.load-flightplan-routelist tr.active td {
+  color: var(--ink);
+}
+.load-flightplan-clear {
+  margin-left: auto;
+  padding: 0.25rem 0.6rem;
+  font-size: var(--kk-step--1);
+}
+
+.app-sidebar {
+  grid-area: sidebar;
+  overflow: auto;
+  padding: 0.75rem 0 1rem;
+  background: var(--panel);
+  border-right: 1px solid var(--rule);
+}
+.sidebar-empty {
+  margin: 0.25rem 1rem;
+  color: var(--pencil);
+}
+.chart-list h2 {
+  margin: 0 1rem;
+  font-size: var(--kk-step-3);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.airport-place {
+  margin: 0 1rem 0.5rem;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+/* Weather on the Info tab: the reports as issued, and the wind on each runway end. */
+.airport-weather {
+  margin: 0 1rem 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--kk-step--1);
+}
+.airport-weather-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.airport-weather-head label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.airport-weather p {
+  margin: 0.35rem 0 0;
+}
+/* The sim's own weather, where the aircraft is: edged in the ownship's blue, as the sim's status is. */
+.wx-sim {
+  margin-bottom: 0.6rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--ownship);
+}
+.airport-weather .wx-title {
+  margin: 0;
+  font-weight: 600;
+}
+.wx-sim dl {
+  margin: 0.2rem 0 0;
+}
+.wx-sim dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+.wx-sim dt {
+  flex: 0 0 5.2rem;
+  color: var(--pencil);
+}
+.wx-sim dd {
+  margin: 0;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.wx-runways caption {
+  padding-bottom: 0.15rem;
+  text-align: left;
+  color: var(--pencil);
+}
+.chart-list .wx-refresh {
+  display: inline-block;
+  width: auto;
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  font-size: var(--kk-step--1);
+}
+.chart-list .wx-refresh:hover {
+  background: var(--paper);
+  border-color: var(--pencil);
+}
+/* Flight category, in the colours weather charts use for it. */
+.wx-category {
+  padding: 0 0.35rem;
+  border-radius: var(--kk-radius-control);
+  border: 1px solid currentColor;
+  font-size: var(--kk-step--2);
+  font-weight: 600;
+}
+.wx-vfr {
+  color: var(--wx-vfr);
+}
+.wx-mvfr {
+  color: var(--wx-mvfr);
+}
+.wx-ifr {
+  color: var(--wx-ifr);
+}
+.wx-lifr {
+  color: var(--wx-lifr);
+}
+/* Raw reports keep their own spacing and break only between groups. */
+.wx-raw {
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.wx-taf span {
+  display: block;
+  padding-left: 0.9rem;
+  text-indent: -0.9rem;
+}
+.wx-runways {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.wx-runways th,
+.wx-runways td {
+  padding: 0.1rem 0.5rem 0.1rem 0;
+  text-align: left;
+  font-weight: 400;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+.wx-runways th {
+  font-weight: 700;
+  color: var(--ink);
+}
+.wx-runways tr.best td {
+  color: var(--ink);
+}
+/* Airport details from the navigation database, under the airport's name. */
+.airport-details {
+  margin: 0 1rem 0.5rem;
+  font-size: var(--kk-step--1);
+  font-variant-numeric: tabular-nums;
+}
+.airport-details p {
+  margin: 0 0 0.35rem;
+}
+.runways {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.runway-ident,
+.service {
+  font-weight: 600;
+}
+.frequencies,
+.ils {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.nav-cycle {
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.notams {
+  margin: 0 1rem 0.5rem;
+  font-size: var(--kk-step--1);
+}
+.notams summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.notams ul {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.notams li {
+  margin: 0 0 0.5rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--rule, #d5dbe0);
+}
+.notams li.on-open-chart {
+  border-left-color: var(--magenta, #a8106f);
+}
+.notams li p {
+  margin: 0;
+}
+.notam-meta {
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.chart-list .notam-chart {
+  display: inline;
+  width: auto;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule, #d5dbe0);
+  border-radius: var(--kk-radius-control);
+  font-size: var(--kk-step--2);
+}
+.notams-country {
+  margin-top: 0.35rem;
+}
+.notam-mark {
+  color: var(--magenta, #a8106f);
+  font-size: var(--kk-step--2);
+  font-weight: 600;
+}
+/* Category names come from the data in capitals; set them in sentence case. */
+/* The chart list's tabs: airport information, then one per category of chart, in a bar that stays at
+   the top while the list scrolls. The tab you're on is underlined in ink. */
+.chart-tabs {
+  position: sticky;
+  top: -0.75rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0;
+  padding: 0 0.6rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+}
+.chart-list .chart-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: auto;
+  padding: 0.4rem 0.45rem 0.35rem;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.chart-list .chart-tabs button:hover {
+  background: none;
+  color: var(--ink);
+}
+.chart-list .chart-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+/* The airport has NOTAMs: a magenta dot on Info, the colour NOTAMs carry in the list. */
+.tab-mark {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--magenta);
+}
+.chart-tabpanel {
+  padding-top: 0.5rem;
+}
+.chart-list h3 {
+  margin: 0.25rem 1rem 0.2rem;
+  font-size: var(--kk-step--1);
+  font-weight: 600;
+  color: var(--pencil);
+  text-transform: lowercase;
+}
+.chart-list h3::first-letter {
+  text-transform: uppercase;
+}
+.chart-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chart-list button {
+  padding-left: 1rem;
+  border-left: 3px solid transparent;
+  font-size: var(--kk-step-0);
+}
+.chart-list .selected {
+  border-left-color: var(--selection);
+  background: var(--paper);
+}
+.chart-list .unavailable {
+  color: var(--pencil);
+}
+.note {
+  font-size: var(--kk-step--1);
+}
+.index-no {
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 600;
+}
+.chart-list .selected .index-no {
+  color: var(--selection);
+}
+
+.chart-view {
+  grid-area: main;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--table);
+}
+.chart-canvas {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+/* Drawing: the pointer draws instead of dragging the chart. */
+.chart-canvas.drawing,
+.chart-canvas.drawing:active {
+  cursor: crosshair;
+}
+.chart-canvas:active {
+  cursor: grabbing;
+}
+.chart-canvas[hidden] {
+  display: none;
+}
+.placeholder {
+  margin: 2rem;
+  color: var(--pencil);
+}
+.error-panel {
+  max-width: 40rem;
+  margin: 2rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--danger);
+  background: var(--paper);
+  color: var(--danger);
+}
+/* A slim row above the chart or map: the Charts/Map switch at the left, zoom at the right,
+   so neither ever covers what's drawn. Both are joined button groups. */
+.view-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin: 0.5rem 0.75rem;
+  font-size: var(--kk-step--1);
+}
+.view-bar button,
+.view-bar select {
+  font-size: var(--kk-step--1);
+  white-space: nowrap;
+}
+/* The map's controls, grouped by what they act on: the map's own settings, then the live aircraft. */
+.bar-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+}
+.bar-map {
+  margin-left: auto;
+}
+/* Set apart by space alone: a rule would be left dangling at the start of a wrapped row. */
+.bar-sim {
+  margin-left: 0.5rem;
+}
+.bar-group .procedure-picker,
+.bar-group .imagery-switch,
+.bar-sim + .zoom-controls {
+  margin-left: 0;
+}
+/* Drawing tools, shown while Draw is on: the tool, the pen's colour, undo and clear. */
+.ink-toggle[aria-pressed='true'],
+.ink-switch button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.ink-switch {
+  display: flex;
+}
+.ink-switch button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.ink-switch button:first-child {
+  margin-left: 0;
+  border-radius: var(--kk-radius-control) 0 0 var(--kk-radius-control);
+}
+.ink-switch button:last-child {
+  border-radius: 0 var(--kk-radius-control) var(--kk-radius-control) 0;
+}
+.ink-colors {
+  display: flex;
+  gap: 0.3rem;
+}
+.ink-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ink-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+/* The swatch's own ring would replace the family focus ring's dark inner edge, leaving yellow on the pale panel. */
+.ink-swatch:focus-visible {
+  box-shadow: var(--kk-focus-shadow);
+}
+.ink-swatch.pen-ink {
+  background: var(--pen-ink);
+}
+.ink-swatch.pen-red {
+  background: var(--pen-red);
+}
+.ink-swatch.pen-blue {
+  background: var(--pen-blue);
+}
+.ink-swatch.pen-green {
+  background: var(--pen-green);
+}
+/* The map and everything laid over it; overlays are placed against this, not the wrapping toolbar. */
+.map-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.map-stage[hidden] {
+  display: none;
+}
+/* The approach profile under the map: a white sheet, distance counting down to the runway on the right. */
+.profile-strip {
+  --profile-line: var(--procedure);
+  flex: none;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+}
+.profile-strip.is-plan {
+  --profile-line: var(--flight-line);
+}
+.profile-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0 0.75rem;
+}
+.profile-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--kk-step--1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.profile-toggle::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.profile-toggle[aria-expanded='true']::before {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.profile-toggle:focus-visible {
+  outline: 2px solid var(--profile-line);
+  outline-offset: 2px;
+}
+.profile-title {
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.profile-sheet {
+  padding: 0 0 0.25rem;
+}
+.profile-plot {
+  display: block;
+  font-family: var(--ui);
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.profile-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.profile-tick {
+  fill: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.profile-ground {
+  fill: var(--rule);
+  opacity: 0.55;
+}
+.profile-threshold {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.profile-glide {
+  stroke: var(--profile-line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.profile-glide-label {
+  fill: var(--profile-line);
+  font-size: var(--kk-step--2);
+  font-weight: 600;
+}
+.profile-rule {
+  stroke: var(--pencil);
+  stroke-width: 1;
+  stroke-dasharray: 1.5 3;
+  opacity: 0.8;
+}
+.profile-name {
+  fill: var(--ink);
+  font-size: var(--kk-step--2);
+  font-weight: 600;
+}
+.profile-figure {
+  fill: var(--ink);
+  font-size: var(--kk-step--2);
+}
+.profile-bar {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.profile-marker {
+  fill: var(--profile-line);
+}
+.profile-hit {
+  fill: transparent;
+  cursor: default;
+}
+.profile-fix.is-hot .profile-rule {
+  stroke: var(--profile-line);
+  stroke-dasharray: none;
+  stroke-width: 1.5;
+  opacity: 1;
+}
+.profile-fix.is-hot .profile-name {
+  fill: var(--profile-line);
+}
+.profile-fix.is-hot .profile-marker {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.8);
+}
+.profile-ownship {
+  fill: var(--ownship);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.profile-ownship-label {
+  fill: var(--ownship);
+  font-size: var(--kk-step--2);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+}
+.profile-note {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.profile-gap {
+  color: var(--caution);
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-toggle::before {
+    transition: none;
+  }
+}
+
+.zoom-controls {
+  display: flex;
+  margin-left: auto;
+}
+.view-switch {
+  display: flex;
+}
+.zoom-controls button,
+.theme-switch button,
+.view-switch button {
+  min-width: 2.4rem;
+  border-radius: 0;
+  margin-left: -1px;
+}
+.zoom-controls button:first-child,
+.theme-switch button:first-child,
+.view-switch button:first-child {
+  border-radius: var(--kk-radius-control) 0 0 var(--kk-radius-control);
+}
+.zoom-controls button:last-child,
+.theme-switch button:last-child,
+.view-switch button:last-child {
+  border-radius: 0 var(--kk-radius-control) var(--kk-radius-control) 0;
+}
+/* The view you're in is filled in ink, like the one primary action. */
+.theme-switch button[aria-pressed='true'],
+.view-switch button[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.map-view .chart-canvas {
+  background: var(--sea);
+}
+.imagery-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  font-size: var(--kk-step--1);
+}
+.procedure-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  font-size: var(--kk-step--1);
+}
+.procedure-choice,
+.transition-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+/* A long procedure name must not widen the toolbar onto a second row (the map below would shift). */
+.procedure-choice select {
+  max-width: 10rem;
+}
+/* Choosing an approach with transitions hides the word "Procedure" and shows the transition list in its
+   place. The word's box is at least as wide as the transition list, and the procedure list keeps its width,
+   so choosing never widens the toolbar, whatever the font or the names. */
+.procedure-word {
+  display: inline-block;
+  min-width: 4.4rem;
+}
+.transition-picker select {
+  width: 4rem;
+}
+/* The hidden word stays the selects' name for screen readers; their titles say the full choice to the eye. */
+.procedure-picker .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.procedure-picker + .imagery-switch {
+  margin-left: 0;
+}
+.imagery-switch + .zoom-controls,
+.imagery-switch + .mapbox-token {
+  margin-left: 0;
+}
+.mapbox-token {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.mapbox-token input {
+  width: 14rem;
+}
+
+/* The Connect-to-X-Plane control and the Follow toggle, in the row of map controls. */
+.sim-connect {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--kk-step--1);
+}
+.sim-status {
+  color: var(--pencil);
+}
+.sim-status.sim-ok {
+  color: var(--ink);
+}
+/* Connected carries the ownship's blue: the dot here is the chevron on the map. */
+.sim-status.sim-ok::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--ownship);
+}
+.sim-status.sim-error {
+  color: var(--caution);
+}
+.sim-host {
+  width: 13rem;
+}
+.map-follow-button[aria-pressed='true'],
+.map-trackup-button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Next waypoint: a data block at the map's top-left, beside the north marker and clear of the track
+   ahead (under track-up the flight line runs straight up the middle). Values over small captions; the
+   ident is in the flight line's violet. */
+.next-waypoint {
+  position: absolute;
+  top: 0.5rem;
+  left: 4rem;
+  z-index: 2;
+  display: flex;
+  gap: 1.4rem;
+  max-width: calc(100% - 4.5rem);
+  margin: 0;
+  padding: 0.3rem 0.9rem 0.35rem calc(0.9rem - 3px);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--flight-line);
+  border-radius: var(--kk-radius-panel);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--ink);
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.next-waypoint div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.next-waypoint dt {
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.next-waypoint dd {
+  margin: 0;
+  font-size: var(--kk-step-1);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.next-wp-ident dd {
+  color: var(--flight-line);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+@media (max-width: 720px) {
+  .next-waypoint {
+    gap: 0.9rem;
+  }
+  .next-waypoint dd {
+    font-size: var(--kk-step-0);
+  }
+}
+/* The enroute chart in effect, named over the map's top-left corner (a chart hides some layers; this says which one). */
+.enroute-badge {
+  position: absolute;
+  top: var(--kk-space-2);
+  left: var(--kk-space-2);
+  z-index: 2;
+  margin: 0;
+  padding: 0.1rem var(--kk-space-2);
+  border-radius: var(--kk-radius-control);
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  color: var(--ink);
+  font-size: var(--kk-step--1);
+  font-weight: 700;
+  pointer-events: none;
+}
+/* The credits shown, stacked in the map's bottom-right corner (inside .map-foot): beside the switches while at least 16rem
+   is left for them, a long credit wrapping onto two lines; under them on a row of their own when it isn't (a phone). */
+.map-credits {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.map-credits:empty {
+  display: none;
+}
+.map-credit {
+  max-width: 100%;
+  margin: 0;
+  text-align: right;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--kk-radius-control);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: var(--ink);
+  font-size: var(--kk-step--2);
+  pointer-events: none;
+}
+.chart-overlay {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--kk-step--1);
+  color: var(--pencil);
+}
+.chart-overlay label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+}
+.chart-overlay input[type='range'] {
+  width: 6rem;
+}
+
+/* The pinboard: charts kept to hand, in a bar above the status line. One row that scrolls sideways,
+   so pinning never takes height from the chart. */
+.pinboard {
+  grid-area: pins;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.35rem 1rem;
+  overflow-x: auto;
+  background: var(--panel);
+  border-top: 1px solid var(--rule);
+  font-size: var(--kk-step--1);
+  white-space: nowrap;
+}
+.pinboard-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--pencil);
+}
+.pin-icon {
+  flex: none;
+  fill: currentColor;
+}
+.pinboard-airport {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.pinboard-icao {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+/* A pin: the chart and its unpin control, joined as one chip. The open chart's is edged in magenta. */
+.pin {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+}
+.pin.selected {
+  border-color: var(--selection);
+}
+.pin.selected .index-no {
+  color: var(--selection);
+}
+.pin button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.pin-open {
+  max-width: 16rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pin-remove {
+  padding: 0.2rem 0.45rem;
+  color: var(--pencil);
+}
+.pin-remove:hover {
+  color: var(--ink);
+}
+/* The pin control on a chart's row in the list: faint until the row is pointed at, solid once pinned. */
+.chart-list li.pinnable {
+  display: flex;
+}
+.chart-list li.pinnable > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.chart-list .pin-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding: 0 0.6rem;
+  border-left: 0;
+  color: var(--pencil);
+  opacity: 0.35;
+}
+/* The open chart's row is white right across, pin control included. */
+.chart-list li.pinnable:has(.selected) {
+  background: var(--paper);
+}
+.chart-list li:hover .pin-toggle,
+.chart-list .pin-toggle:focus-visible {
+  opacity: 1;
+}
+.chart-list .pin-toggle[aria-pressed='true'] {
+  color: var(--selection);
+  opacity: 1;
+}
+.status-bar {
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  padding: 0.3rem 1rem;
+  font-size: var(--kk-step--1);
+  background: var(--panel);
+  border-top: 1px solid var(--rule);
+}
+.status-version {
+  margin-left: auto;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.status-bar select {
+  font: inherit;
+}
+.status-bar button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--selection);
+  text-decoration: underline;
+}
+.caution {
+  color: var(--caution);
+}
+
+/* Short labels and the one-button theme are for phones only (below). */
+.label-short,
+.theme-cycle {
+  display: none;
+}
+/* Phones: the header in two rows. The family bar and the search on the first; a full-width break; the controls,
+   with short labels and the theme as one button, on the second. Nothing is hidden behind a menu. */
+@media (max-width: 600px) {
+  .app-header {
+    gap: var(--kk-space-2);
+    padding: var(--kk-space-2) var(--kk-space-3);
+  }
+  /* .load-flightplan is display: contents, so its button and strip are header items too. */
+  .app-header > *,
+  .app-header > .load-flightplan > * {
+    order: 3;
+  }
+  .app-header > :is(kk-family-bar, .family-bar-pending) {
+    order: 0;
+  }
+  .app-header > .airport-search {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .app-header::after {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+  }
+  .app-header .wordmark,
+  .app-header .theme-switch,
+  .label-long {
+    display: none;
+  }
+  .label-short {
+    display: inline;
+  }
+  .app-header .theme-cycle {
+    display: inline-flex;
+  }
+  /* The flight strip and an error go below the controls row, and the strip bleeds through the narrower padding only. */
+  .app-header > .load-flightplan > :is(.load-flightplan-summary, .load-flightplan-error) {
+    order: 4;
+  }
+  .app-header .load-flightplan-summary {
+    flex-basis: calc(100% + 2 * var(--kk-space-3));
+    margin: 0 calc(-1 * var(--kk-space-3)) calc(-1 * var(--kk-space-2));
+    padding-inline: var(--kk-space-3);
+  }
+}
+/* Narrow screens: the chart list sits above the chart. */
+@media (max-width: 720px) {
+  .app {
+    grid-template: auto auto 1fr auto auto / 1fr;
+    grid-template-areas: 'header' 'sidebar' 'main' 'pins' 'status';
+  }
+  .app-header {
+    flex-wrap: wrap;
+  }
+  .airport-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .app-sidebar {
+    max-height: 32vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .folder-picker {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-top: 10vh;
+  }
+  .folder-picker-ja {
+    font-size: 4rem;
+  }
+}
+/* On a narrow screen the page scrolls rather than squeeze the chart or map into what the header, list
+   and wrapped toolbar leave of one screen: the view keeps most of a screen's height, so the map's corner
+   overlays and an open panel have room over it. Screen only; print lays out on its own. */
+@media screen and (max-width: 720px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+  }
+  .chart-view {
+    min-height: 85vh;
+  }
+}
+
+.map-key-button + .zoom-controls {
+  margin-left: 0;
+}
+.map-key {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 3;
+  width: 18rem;
+  max-height: calc(100% - 1rem);
+  overflow-y: auto;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--paper, #fff);
+  border: 1px solid var(--rule, #c9cfd4);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+  font-size: var(--kk-step--1);
+}
+.map-key-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.map-key h2 {
+  margin: 0;
+  font-size: var(--kk-step-0);
+}
+.map-key h3 {
+  margin: 0.6rem 0 0.25rem;
+  font-size: var(--kk-step--1);
+  color: var(--pencil, #5a6976);
+}
+.map-key ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 28px;
+}
+.map-key-symbol {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .map-key {
+    left: 0.5rem;
+    width: auto;
+  }
+}
+
+.layer-filter {
+  display: flex;
+  align-items: center;
+}
+.layer-filter-button + .map-key-button {
+  margin-left: 0.5rem;
+}
+.layer-panel {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: -0.25rem;
+  z-index: 3;
+  width: 18rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--paper, #fff);
+  border: 1px solid var(--rule, #c9cfd4);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+  font-size: var(--kk-step--1);
+}
+.layer-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* The enroute chart, first in the panel: it sets what Auto means for every layer below. */
+.layer-chart {
+  padding: var(--kk-space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.enroute-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-space-2);
+  font-weight: 700;
+}
+.enroute-note {
+  margin: var(--kk-space-1) 0 0;
+  color: var(--pencil);
+}
+.layer-panel h2 {
+  margin: 0;
+  font-size: var(--kk-step-0);
+}
+.layer-panel section {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--rule, #c9cfd4);
+  margin-top: 0.35rem;
+}
+.layer-panel section:first-of-type {
+  border-top: 0;
+  margin-top: 0.25rem;
+}
+.layer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* A hint ("zoom in to show", "hidden by the VFR chart") takes its own line under the row. */
+  gap: 0 0.5rem;
+  min-height: 26px;
+}
+.layer-name {
+  flex: 1;
+}
+.layer-states {
+  display: flex;
+  gap: 0.5rem;
+}
+.layer-states label {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.layer-hint {
+  flex-basis: 100%;
+  color: var(--caution, #a35b00);
+  font-size: var(--kk-step--2);
+}
+@media (max-width: 600px) {
+  .layer-panel {
+    left: 0.5rem;
+    width: auto;
+  }
+}
+
+/* The winds-aloft control: toggle, then level, time and the data's own label while on. */
+/* Floats over the map's bottom-left corner, clear of the next-waypoint block and the panels. */
+/* The map's foot: the switches on the left and the credits on the right, along the bottom edge; the credits wrap onto a
+   row of their own under the switches when the two don't fit side by side, so a credit never lies under a switch. Taps
+   pass through the gap between them to the map. */
+.map-foot {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.35rem 0.75rem;
+  pointer-events: none;
+}
+/* The map's opt-in overlays (oceanic tracks, winds), stacked in its bottom-left corner. */
+.map-switches {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.winds-control,
+.map-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--ink);
+  font-size: var(--kk-step--1);
+}
+.map-switch label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.tracks-label {
+  color: var(--pencil);
+}
+.clouds-label {
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.winds-control label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.winds-label {
+  color: var(--pencil);
+}
+.winds-note {
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--kk-radius-panel);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+
+/* Tuning the sim from the Info tab: frequencies become buttons that set a standby radio. */
+.chart-list .tune {
+  display: inline;
+  width: auto;
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-control);
+  background: var(--paper);
+  font: inherit;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  color: var(--procedure);
+}
+.chart-list .tune:hover {
+  border-color: var(--procedure);
+  background: var(--paper);
+}
+.chart-list .tune:active {
+  background: var(--procedure);
+  color: var(--on-ink);
+}
+.frequencies:has(.tune) li,
+.ils:has(.tune) li {
+  line-height: 1.7;
+}
+.tune-bar {
+  margin: 0 0 0.4rem;
+}
+.tune-radio {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+}
+.tune-radio legend {
+  padding: 0;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.tune-note {
+  min-height: 1.2em;
+  margin: 0.2rem 0 0;
+  font-size: var(--kk-step--1);
+  color: var(--pencil);
+}
+.tune-note.caution {
+  color: var(--caution);
+}
+.tune-takeover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin: 0.3rem 0 0;
+  padding: 0.3rem 0.5rem;
+  border-left: 3px solid var(--caution);
+  background: var(--paper);
+  font-size: var(--kk-step--1);
+}
+.tune-takeover button {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  font-size: var(--kk-step--1);
+}
+.tune-control {
+  margin: 0.2rem 0 0;
+  font-size: var(--kk-step--1);
+  color: var(--pencil);
+}
+.tune-control.caution {
+  color: var(--caution);
+}
+.chart-list .tune-altimeter {
+  display: inline-block;
+  width: auto;
+  margin-top: 0.4rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  font-size: var(--kk-step--1);
+  color: var(--procedure);
+}
+.chart-list .tune-altimeter:hover {
+  border-color: var(--procedure);
+  background: var(--paper);
+}
+
+/* The ATIS as broadcast, under the weather switch. */
+.wx-atis {
+  margin: 0.4rem 0;
+}
+.wx-atis p {
+  margin: 0;
+}
+
+/* Typed notes for the airport, on the Info tab. */
+.airport-notes {
+  margin: 0 1rem 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--kk-step--1);
+}
+.airport-notes label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+.airport-notes textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.4;
+  resize: vertical;
+}
+.airport-notes textarea::placeholder {
+  color: var(--pencil);
+}
+.chart-list .notes-clear {
+  display: inline-block;
+  width: auto;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  font-size: var(--kk-step--1);
+}
+.chart-list .notes-clear:hover {
+  border-color: var(--pencil);
+  background: var(--paper);
+}
+
+/* The map's measuring tool: a switch with the other map switches, its readout beside it. */
+.map-measure label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.map-measure [role='status'] {
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+.map-view:has(.map-measure input:checked) .chart-canvas {
+  cursor: crosshair;
+}
+
+/* The transponder code box, with the tuning controls. */
+.tune-squawk {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+.tune-squawk label {
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.tune-squawk input {
+  width: 3.2rem;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: 0.06em;
+}
+.chart-list .tune-set {
+  display: inline-block;
+  width: auto;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  background: var(--paper);
+  font-size: var(--kk-step--1);
+  color: var(--procedure);
+}
+.chart-list .tune-set:hover:not(:disabled) {
+  border-color: var(--procedure);
+  background: var(--paper);
+}
+.chart-list .tune-set:disabled {
+  color: var(--pencil);
+  opacity: 0.6;
+}
+
+/* The SimBrief button and its username form, in the header beside Load flight plan. */
+.simbrief {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--kk-step--1);
+}
+.simbrief-form {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.simbrief-form input {
+  width: 11rem;
+}
+.simbrief-forget {
+  padding: 0.25rem 0.5rem;
+  font-size: var(--kk-step--2);
+}
+.load-flightplan-source {
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+  white-space: nowrap;
+}
+
+/* ---- The Brief view: the briefing as a sheet on the light table, set like the written route ---- */
+.brief-view {
+  overflow: hidden;
+}
+.brief-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0.75rem 1.5rem;
+}
+.brief-sheet {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--flight-line);
+  border-radius: var(--kk-radius-sign);
+  background: var(--paper);
+  color: var(--ink);
+}
+.brief-summary {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.brief-route {
+  margin: 0;
+  font-size: var(--kk-step-2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--flight-line);
+}
+.brief-places {
+  margin: 0.1rem 0 0.6rem;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.brief-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.brief-facts dd {
+  font-family: var(--kk-font-figures);
+}
+.brief-facts dt {
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.brief-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.brief-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0 2rem;
+}
+.brief-section {
+  min-width: 0;
+  padding-top: 1rem;
+}
+.brief-wide {
+  grid-column: 1 / -1;
+}
+.brief-section h3 {
+  margin: 0 0 0.35rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--kk-step--1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pencil);
+}
+.brief-section h4 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: var(--kk-step-0);
+  letter-spacing: 0.02em;
+}
+.brief-name {
+  font-weight: 400;
+  color: var(--pencil);
+}
+/* Tables scroll sideways inside their own box, so the page never does. */
+.brief-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.brief-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size: var(--kk-step-0);
+}
+.brief-table th,
+.brief-table td {
+  padding: 0.2rem 0.75rem 0.2rem 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.brief-table th:last-child,
+.brief-table td:last-child {
+  padding-right: 0;
+}
+.brief-table thead th {
+  border-bottom: 1px solid var(--rule);
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+  font-weight: 400;
+}
+.brief-table tbody th {
+  font-weight: 400;
+  color: var(--pencil);
+}
+.brief-table .num {
+  text-align: right;
+}
+.brief-table tbody tr + tr.brief-break th,
+.brief-table tbody tr + tr.brief-break td {
+  padding-top: 0.5rem;
+}
+/* Over its limit: the planned weight in the danger colour, said in words too. */
+.brief-table tr.over-limit th,
+.brief-table tr.over-limit td:nth-child(2) {
+  color: var(--danger);
+  font-weight: 700;
+}
+.brief-over {
+  font-size: var(--kk-step--2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.brief-label {
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.brief-steps {
+  margin: 0.4rem 0 0;
+  font-family: var(--kk-font-figures);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size: var(--kk-step-0);
+}
+/* The nav log: fixes in bold like the written route; the one being flown to in the flight line's violet. */
+.brief-navlog caption {
+  caption-side: bottom;
+  padding-top: 0.3rem;
+  text-align: left;
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.brief-navlog tbody th {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.brief-navlog tbody td {
+  color: var(--pencil);
+}
+.brief-navlog tbody tr + tr th,
+.brief-navlog tbody tr + tr td {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+}
+.brief-navlog tr.brief-marker th {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--pencil);
+}
+.brief-navlog tr.active th {
+  box-shadow: inset 3px 0 0 var(--flight-line);
+  padding-left: 0.5rem;
+  color: var(--flight-line);
+}
+.brief-navlog tr.active td {
+  color: var(--ink);
+}
+.brief-alternates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0 2rem;
+}
+.brief-alternates h4 {
+  margin-top: 0.2rem;
+}
+.brief-pre {
+  margin: 0.2rem 0 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-left: 2px solid var(--rule);
+  background: var(--panel);
+  font-size: var(--kk-step--1);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.brief-note {
+  margin: 0.2rem 0 0.5rem;
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+}
+.brief-pdf {
+  color: var(--flight-line);
+  font-weight: 600;
+}
+/* SimBrief's printed plan is a white page in either theme: it sets its own black type. */
+.brief-ofp {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  border: 1px solid var(--rule);
+  background: #fff;
+  color-scheme: light;
+}
+/* Narrow: the sheet goes edge to edge and the page scrolls, not the view. */
+@media screen and (max-width: 720px) {
+  .brief-view {
+    min-width: 0;
+    overflow: visible;
+  }
+  .brief-scroll {
+    overflow: visible;
+    padding: 0 0 1rem;
+  }
+  .brief-sheet {
+    padding: 1rem;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+  /* A fix's fold-out stays on screen while the log scrolls sideways under it. */
+  .brief-fix-facts,
+  .brief-aloft-table {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 3rem);
+  }
+}
+/* A fix's details and its winds aloft: a small fold-out under the fix, in the log's own type. */
+.brief-fix-toggle {
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-control);
+  background: var(--paper);
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+  line-height: 1.3;
+  vertical-align: 0.1em;
+}
+.brief-fix-toggle[aria-expanded='true'] {
+  border-color: var(--pencil);
+  color: var(--ink);
+}
+.brief-navlog tbody tr.brief-fix-details > td {
+  padding: 0.25rem 0 0.5rem 1rem;
+  border-top: 0;
+  white-space: normal;
+}
+.brief-fix-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.4rem;
+  font-size: var(--kk-step--1);
+}
+.brief-fix-facts dt {
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.brief-fix-facts dd {
+  margin: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.brief-aloft-table {
+  width: auto;
+  font-size: var(--kk-step--1);
+}
+.brief-navlog .brief-aloft-table td,
+.brief-navlog .brief-aloft-table th {
+  padding: 0.1rem 1rem 0.1rem 0;
+  border-top: 0;
+}
+.brief-navlog .brief-aloft-table thead th {
+  font-weight: 400;
+  color: var(--pencil);
+}
+
+/* The card a tap on a procedure fix opens: small, on paper, the ident first. It hangs off the fix toward the middle of the map. */
+.fix-card-anchor {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+}
+.fix-card {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.4rem 0.65rem;
+  background: var(--paper, #fff);
+  color: var(--ink, #16202a);
+  border: 1px solid var(--rule, #c9cfd4);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+  font-size: var(--kk-step--1);
+  line-height: 1.35;
+}
+.fix-card-anchor.left .fix-card {
+  left: auto;
+  right: 0.6rem;
+}
+.fix-card-anchor.up .fix-card {
+  top: auto;
+  bottom: 0.6rem;
+}
+.fix-card strong {
+  font-size: var(--kk-step--1);
+}
+.fix-card span {
+  color: var(--pencil, #5a6976);
+}
+
+/* A chart the flight plan points to: a star before its name, in the selection colour like pins. */
+.recommended-star {
+  margin-right: 0.3em;
+  color: var(--selection);
+  font-size: 0.9em;
+}
+
+/* A weather hazard's card, opened by a tap on its area. */
+.hazard-card-anchor {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+}
+.hazard-card {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  width: min(22rem, 80vw);
+  padding: var(--kk-space-2) var(--kk-space-3);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+}
+.hazard-card.flip {
+  left: auto;
+  right: 0.6rem;
+}
+.hazard-card-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--kk-space-2);
+}
+.hazard-card h2 {
+  margin: 0;
+  font-size: var(--kk-step--1);
+}
+.hazard-card-valid {
+  margin: var(--kk-space-1) 0;
+  color: var(--pencil);
+  font-family: var(--kk-font-figures);
+  font-size: var(--kk-step--2);
+}
+.hazard-card-text {
+  max-height: 12rem;
+  margin: 0;
+  overflow: auto;
+  font-size: var(--kk-step--2);
+  white-space: pre-wrap;
+}
+
+/* VATSIM: the switches share one box (Traffic, ATC), the count beside them. */
+.online-control-name {
+  font-weight: 700;
+}
+.online-label {
+  color: var(--pencil);
+}
+/* An online aircraft's card, like the hazard card, with a flight strip's edge in the traffic colour. */
+.traffic-card {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  width: min(20rem, 80vw);
+  padding: var(--kk-space-2) var(--kk-space-3);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--traffic);
+  border-radius: var(--kk-radius-panel);
+  box-shadow: 0 6px 18px rgb(22 32 42 / 0.14);
+}
+.traffic-card.flip {
+  left: auto;
+  right: 0.6rem;
+}
+.traffic-card-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--kk-space-2);
+}
+.traffic-card h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kk-space-2);
+  margin: 0;
+  font-size: var(--kk-step-0);
+}
+.traffic-card-type {
+  color: var(--pencil);
+  font-size: var(--kk-step--1);
+  font-weight: 400;
+}
+.traffic-card-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--kk-space-2);
+  margin: var(--kk-space-1) 0 0;
+  font-family: var(--kk-font-figures);
+  font-size: var(--kk-step--1);
+  font-weight: 700;
+}
+.traffic-card-alternate {
+  color: var(--pencil);
+  font-weight: 400;
+}
+.traffic-card-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--kk-space-1) var(--kk-space-3);
+  margin: var(--kk-space-2) 0;
+}
+.traffic-card-figures dt {
+  color: var(--pencil);
+  font-size: var(--kk-step--2);
+}
+.traffic-card-figures dd {
+  margin: 0;
+  font-family: var(--kk-font-figures);
+  font-size: var(--kk-step--1);
+}
+.traffic-card-text {
+  max-height: 8rem;
+  margin: 0;
+  padding-top: var(--kk-space-1);
+  border-top: 1px solid var(--rule);
+  overflow: auto;
+  color: var(--pencil);
+  font-family: var(--kk-font-figures);
+  font-size: var(--kk-step--2);
+  overflow-wrap: anywhere;
+}
+
+/* Online ATC (VATSIM) on the Info tab: set out as the weather section is, frequencies pressed as in the details. */
+.online-atc {
+  margin: 0 1rem 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--kk-step--1);
+}
+.online-atc h3 {
+  margin: 0 0 0.35rem;
+  font-size: inherit;
+  font-weight: 600;
+  text-transform: none;
+}
+.online-atc h3::first-letter {
+  text-transform: none;
+}
+.online-atc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.online-atc li {
+  line-height: 1.7;
+}
+.online-atc .service {
+  font-weight: 600;
+}
+.online-atc-note {
+  margin: 0;
+  color: var(--pencil);
+}
+.online-atc details {
+  margin: 0.1rem 0 0.3rem;
+}
+.online-atc summary {
+  cursor: pointer;
+  color: var(--pencil);
+}
+.online-atc details p {
+  margin: 0.2rem 0 0;
+  white-space: pre-wrap;
+}

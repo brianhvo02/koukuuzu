@@ -1,0 +1,37 @@
+/* Print only the chart. ChartView re-renders the canvas at 300 dpi on beforeprint. */
+@media print {
+  @page {
+    margin: 0.5in;
+  }
+  /* Paper is white whatever the screen's theme. */
+  :root,
+  body {
+    background: #fff !important;
+  }
+  /* Everything but the chart leaves the layout entirely. (visibility: hidden kept its space,
+     so a long chart list in the sidebar printed as blank pages after the chart.) */
+  .app > :not(.chart-view),
+  .chart-view > :not(.chart-canvas) {
+    display: none !important;
+  }
+  .app {
+    display: block;
+    height: auto;
+  }
+  /* On screen the view clips its canvas; on paper it would collapse to nothing and clip it all. */
+  .chart-view {
+    position: static;
+    overflow: visible;
+  }
+  /* As large as fits the sheet both ways, keeping the chart's proportions (vh is the page area
+     in print). Out of the flow, so rounding can't push a second page. */
+  .chart-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100%;
+    max-height: 100vh;
+  }
+}

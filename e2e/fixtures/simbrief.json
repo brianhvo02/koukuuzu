@@ -1,0 +1,65 @@
+{
+  "fetch": {"userid": "1000001", "status": "Success"},
+  "params": {"request_id": "99999001", "time_generated": "1794986687", "units": "lbs", "airac": "2611"},
+  "general": {
+    "icao_airline": {}, "flight_number": "1", "costindex": "10", "initial_altitude": "35000",
+    "route": "DCT ENRUT DCT", "sid_ident": "TEST1", "sid_trans": {}, "star_ident": "NOCA2", "star_trans": {},
+    "stepclimb_string": "KTST/0350/ENRUT/0370", "route_distance": "120", "air_distance": "118", "gc_distance": "115",
+    "cruise_mach": "0.80", "cruise_tas": "460", "avg_wind_comp": "-5", "avg_wind_dir": "270", "avg_wind_spd": "12",
+    "avg_temp_dev": "3", "total_burn": "3000", "passengers": "9"
+  },
+  "origin": {
+    "icao_code": "KTST", "name": "Test Field", "pos_lat": "37.5", "pos_long": "-122.25", "elevation": "412",
+    "plan_rwy": "28", "trans_alt": "18000", "trans_level": "18000", "metar": "KTST 181756Z 28008KT 10SM CLR 15/08 A3002", "taf": {}
+  },
+  "destination": {
+    "icao_code": "KNOC", "name": "Noc Airport", "pos_lat": "37.6", "pos_long": "-122.0", "elevation": "50",
+    "plan_rwy": "10", "trans_alt": "18000", "trans_level": "18000", "metar": {}, "taf": "KNOC 181720Z 1818/1924 10008KT P6SM SKC"
+  },
+  "alternate": {
+    "icao_code": "KALT", "name": "Alt Field", "pos_lat": "37.7", "pos_long": "-122.1", "elevation": "30",
+    "plan_rwy": "01", "route": "DCT", "distance": "20", "burn": "200", "time_enroute": "300"
+  },
+  "alternate_navlog": {
+    "fix": [
+      {"ident": "KALT", "name": "Alt Field", "type": "apt", "pos_lat": "37.7", "pos_long": "-122.1", "stage": "DSC", "via_airway": "DCT", "altitude_feet": "30"}
+    ]
+  },
+  "navlog": {
+    "fix": [
+      {"ident": "DEPAR", "name": "DEPAR", "type": "wpt", "pos_lat": "37.51", "pos_long": "-122.2", "stage": "CLB", "via_airway": "TEST1", "is_sid_star": "1",
+       "distance": "5", "altitude_feet": "3000", "time_total": "60", "fuel_plan_onboard": "4300", "oat": {}, "wind_dir": "270", "wind_spd": "10", "fir": {}},
+      {"ident": "TOC", "name": "TOP OF CLIMB", "type": "ltlg", "pos_lat": "37.9", "pos_long": "-121.8", "stage": "CLB", "via_airway": "DCT", "is_sid_star": "0",
+       "distance": "40", "altitude_feet": "35000", "time_total": "600", "fuel_plan_onboard": "3900", "oat": "-54", "wind_dir": "280", "wind_spd": "30"},
+      {"ident": "ENRUT", "name": "ENRUT", "type": "wpt", "pos_lat": "38.6", "pos_long": "-121.0", "stage": "CRZ", "via_airway": "DCT", "is_sid_star": "0",
+       "distance": "45", "altitude_feet": "35000", "ind_airspeed": "250", "true_airspeed": "460", "mach": "0.80", "groundspeed": "470",
+       "time_leg": "300", "time_total": "900", "fuel_flow": "1400", "fuel_leg": "100", "fuel_totalused": "700", "fuel_plan_onboard": "3700", "oat": "-55",
+       "wind_dir": "290", "wind_spd": "35", "wind_component": "10", "fir": "KZOA",
+       "wind_data": {"level": [
+         {"altitude": "30000", "wind_dir": "280", "wind_spd": "30", "oat": "-44"},
+         {"altitude": "34000", "wind_dir": "290", "wind_spd": "35", "oat": "-53"}
+       ]}},
+      {"ident": "TOD", "name": "TOP OF DESCENT", "type": "ltlg", "pos_lat": "38.0", "pos_long": "-121.9", "stage": "DSC", "via_airway": "DCT", "is_sid_star": "0",
+       "distance": "20", "altitude_feet": "35000", "time_total": "1500", "fuel_plan_onboard": "1500", "oat": "-54", "wind_dir": "280", "wind_spd": "20"},
+      {"ident": "KNOC", "name": "Noc Airport", "type": "apt", "pos_lat": "37.6", "pos_long": "-122.0", "stage": "DSC", "via_airway": "NOCA2", "is_sid_star": "1",
+       "distance": "10", "altitude_feet": "50", "time_total": "1800", "fuel_plan_onboard": "1154", "oat": "15", "wind_dir": "100", "wind_spd": "8"}
+    ]
+  },
+  "fuel": {
+    "taxi": "300", "enroute_burn": "3000", "contingency": "150", "alternate_burn": "0", "reserve": "1004", "etops": "0", "extra": "0",
+    "min_takeoff": "4154", "plan_takeoff": "4154", "plan_ramp": "4454", "plan_landing": "1154", "avg_fuel_flow": "1400", "max_tanks": "20000"
+  },
+  "weights": {
+    "oew": "28000", "payload": "10513", "pax_count": "9", "cargo": "0", "est_zfw": "38513", "max_zfw": "41000",
+    "est_tow": "42667", "max_tow": "73000", "est_ldw": "39667", "max_ldw": "39000", "est_ramp": "42967"
+  },
+  "times": {
+    "sched_out": "1794990000", "est_out": "1794990000", "est_off": "1794990300", "est_on": "1794992100", "est_in": "1794992400",
+    "est_time_enroute": "1800", "est_block": "2400", "taxi_out": "300", "taxi_in": "300", "endurance": "20000",
+    "orig_timezone": "-8", "dest_timezone": "-8"
+  },
+  "atc": {"callsign": "FHVIP", "flightplan_text": "(FPL-FHVIP-IG -FA8X/M-SDE3FGHIRWY/LB1 -KTST0000 -N0460F350 DCT ENRUT DCT -KNOC0030 KALT)"},
+  "aircraft": {"icaocode": "FA8X", "name": "FALCON 8X", "reg": "F-HVIP", "fuelfactor": "P00"},
+  "text": {"plan_html": "<div><pre><b>[ OFP ]</b>\nTEST OFP</pre></div>"},
+  "files": {"directory": "https://www.simbrief.com/ofp/flightplans/", "pdf": {"link": "KTSTKNOC_PDF_1.pdf"}}
+}
